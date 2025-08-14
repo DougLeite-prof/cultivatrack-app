@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload - CultivaTrack</title>
+  <style>
+    /* Fundo semitransparente para destacar o modal */
+    body {
+      margin: 0;
+      padding: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+    }
+    /* Estilo do modal (janela pop-up) */
+    .modal {
+      position: relative;
+      background: #fff;
+      width: 320px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+    /* Botão de fechar o modal */
+    .close-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #888;
+    }
+    .close-btn:hover {
+      color: #555;
+    }
+    h2 {
+      margin-top: 0;
+      color: #388E3C;
+    }
+    /* Botões */
+    button {
+      background: #388E3C;
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #2E7D32;
+    }
+    /* Botão + com estilo diferenciado */
+    #addMoreButton {
+      font-size: 24px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+    }
+    #status {
+      margin-top: 15px;
+      color: #388E3C;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    /* Oculta o botão OK inicialmente */
+    #okButton {
+      display: none;
+      margin-top: 15px;
+    }
+    /* Oculta o input de arquivos, usaremos-o de forma programática */
+    #fileInput {
+      display: none;
+    }
+  </style>
+  <!-- Incluindo Compressor.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/compressorjs@1.1.1/dist/compressor.min.js"></script>
+</head>
+<body>
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">×</button>
+    <h2>Upload de Imagens</h2>
+    <!-- Input de arquivo oculto -->
+    <input type="file" id="fileInput" multiple>
+    <!-- Botão para adicionar arquivos -->
+    <button id="addMoreButton" onclick="document.getElementById('fileInput').click()">+</button>
+    <br>
+    <button id="uploadButton">Enviar</button>
+    <!-- Botão OK, inicialmente oculto -->
+    <button id="okButton" onclick="okClick()">OK</button>
+    <div id="status">Nenhum arquivo selecionado.</div>
+  </div>
+
+  <script>
+    // Função para fechar o modal (pode redirecionar o usuário ou apenas ocultar a janela)
+    function closeModal() {
+      window.close();
+      // Ou, alternativamente, ocultar o modal:
+      // document.querySelector('.modal').style.display = 'none';
+    }
+
+    // Função chamada ao clicar no botão OK
+    function okClick() {
+      if (window.opener && typeof window.opener.postMessage === 'function') {
+        window.opener.postMessage(
+          { uploadStatus: "Upload de " + uploadedCount + " imagens com sucesso!" },
+          "*" // ou especifique a origem se desejar
+        );
+      }
+      closeModal();
+    }
+
+    // Variáveis globais
+    const fileInput = document.getElementById("fileInput");
+    const uploadButton = document.getElementById("uploadButton");
+    const okButton = document.getElementById("okButton");
+    const statusDiv = document.getElementById("status");
+    let uploadedCount = 0;
+    // Array para armazenar os arquivos selecionados
+    let selectedFiles = [];
+
+    // Quando o input de arquivos muda, adiciona os arquivos selecionados ao array global
+    fileInput.addEventListener("change", () => {
+      const files = fileInput.files;
+      if (files.length) {
+        for (let file of files) {
+          selectedFiles.push(file);
+        }
+        statusDiv.innerText = "Arquivos selecionados: " + selectedFiles.length;
+      }
+      // Limpa o input para permitir nova seleção
+      fileInput.value = "";
+    });
+
+    // Converte um arquivo para Data URL (base64)
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Função que comprime a imagem usando Compressor.js
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        new Compressor(file, {
+          quality: 1, // ajuste a qualidade (0 a 1); 0.6 é um bom ponto de partida
+          success(result) {
+            resolve(result);
+          },
+          error(err) {
+            reject(err);
+          }
+        });
+      });
+    }
+
+    // Envia o arquivo para o backend após comprimi-lo
+    async function uploadFile(file) {
+      try {
+        // Comprime a imagem antes do upload
+        const compressedFile = await compressImage(file);
+        const dataURL = await fileToDataURL(compressedFile);
+        
+        // Obtém o hostname atual (IP ou domínio) do navegador
+        const currentHost = window.location.hostname;
+        
+        const response = await fetch(`http://${currentHost}:5050/upload`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: file.name,
+            data: dataURL
+          })
+        });
+        return response.json();
+      } catch (err) {
+        console.error("Erro no upload do arquivo", err);
+        return { status: "erro", mensagem: err.toString() };
+      }
+    }
+
+    // Evento do botão de upload
+    uploadButton.addEventListener("click", async () => {
+      if (selectedFiles.length === 0) {
+        statusDiv.innerText = "Nenhum arquivo selecionado.";
+        return;
+      }
+      statusDiv.innerText = "Enviando arquivos...";
+      uploadedCount = 0;
+
+      // Você pode optar por enviar os arquivos de forma sequencial ou em paralelo.
+      // Aqui, usamos um loop para enviar um a um (sequencialmente):
+      for (let file of selectedFiles) {
+        const result = await uploadFile(file);
+        statusDiv.innerText += "\n" + result.mensagem;
+        if (result.status !== "erro") {
+          uploadedCount++;
+        }
+      }
+
+      // Se preferir uploads paralelos, descomente o código abaixo e comente o loop acima:
+      /*
+      const results = await Promise.all(
+        selectedFiles.map(file => uploadFile(file))
+      );
+      results.forEach(result => {
+        statusDiv.innerText += "\n" + result.mensagem;
+        if (result.status !== "erro") {
+          uploadedCount++;
+        }
+      });
+      */
+
+      statusDiv.innerText = "Upload de " + uploadedCount + " imagens com sucesso!";
+      okButton.style.display = "inline-block";
+      // Opcional: Limpar o array se desejar
+      // selectedFiles = [];
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+==== CultivaTrack Debug ====
+timestamp: 2025-08-14T11:05:35.634931
+contexto_inicial:
+{
+  "acao": "Comecar",
+  "cidade_selecionada": "Lagarto/SE",
+  "cultura_selecionada": "Pimenta",
+  "server_ip": "192.168.1.102"
+}
+
+--- request.get_weather_data ---
+nota: Consulta dados atuais (derivados do primeiro passo horário)
+{
+  "url": "https://api.open-meteo.com/v1/forecast",
+  "params": {
+    "latitude": -10.9145,
+    "longitude": -37.6639,
+    "hourly": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "precipitation_probability",
+      "wind_speed_10m",
+      "weather_code"
+    ],
+    "timezone": "America/Sao_Paulo",
+    "windspeed_unit": "ms",
+    "past_days": 0,
+    "forecast_days": 1
+  }
+}
+
+--- response.get_weather_data ---
+nota: Campos extraídos e origem dentro da resposta
+{
+  "timezone_offset_seconds": -10800,
+  "times_count": 24,
+  "index_usado": 11,
+  "fonte_dos_campos": {
+    "temperature": "Hourly.Variables(0)[idx]",
+    "humidity": "Hourly.Variables(1)[idx]",
+    "precipitationProbability": "Hourly.Variables(2)[idx]",
+    "windSpeed": "Hourly.Variables(3)[idx] -> ajustado 10m->2m",
+    "weatherCode": "Hourly.Variables(4)[idx]"
+  },
+  "valores_extraidos": {
+    "temperature": 27.6,
+    "humidity": 56.0,
+    "precipitationProbability": 0.0,
+    "windSpeed_2m_ms": 3.0689097495542725,
+    "weatherCode": 2
+  }
+}
+
+--- request.get_weather_data_prev ---
+nota: Consulta previsão horária para as próximas 48-72h
+{
+  "url": "https://api.open-meteo.com/v1/forecast",
+  "params": {
+    "latitude": -10.9145,
+    "longitude": -37.6639,
+    "hourly": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "precipitation_probability",
+      "wind_speed_10m",
+      "weather_code"
+    ],
+    "timezone": "America/Sao_Paulo",
+    "windspeed_unit": "ms",
+    "forecast_days": 3
+  }
+}
+
+--- response.get_weather_data_prev ---
+nota: Timeline construída e exemplos de registros
+{
+  "timezone_offset_seconds": -10800,
+  "times_count": 72,
+  "exemplo_inicial": [
+    {
+      "time": "2025-08-14T00:00:00-03:00",
+      "values": {
+        "temperature": 21.3,
+        "humidity": 85.0,
+        "precipitationProbability": 0.0,
+        "windSpeed": 0.3893190997572283,
+        "weatherCode": 2
+      }
+    },
+    {
+      "time": "2025-08-14T01:00:00-03:00",
+      "values": {
+        "temperature": 21.1,
+        "humidity": 87.0,
+        "precipitationProbability": 0.0,
+        "windSpeed": 0.48496790456050987,
+        "weatherCode": 2
+      }
+    },
+    {
+      "time": "2025-08-14T02:00:00-03:00",
+      "values": {
+        "temperature": 20.7,
+        "humidity": 89.0,
+        "precipitationProbability": 3.0,
+        "windSpeed": 0.3686323049138352,
+        "weatherCode": 2
+      }
+    }
+  ],
+  "exemplo_final": [
+    {
+      "time": "2025-08-16T21:00:00-03:00",
+      "values": {
+        "temperature": 20.9,
+        "humidity": 88.0,
+        "precipitationProbability": 8.0,
+        "windSpeed": 1.2353731657369103,
+        "weatherCode": 3
+      }
+    },
+    {
+      "time": "2025-08-16T22:00:00-03:00",
+      "values": {
+        "temperature": 20.3,
+        "humidity": 91.0,
+        "precipitationProbability": 8.0,
+        "windSpeed": 0.9508888001659318,
+        "weatherCode": 3
+      }
+    },
+    {
+      "time": "2025-08-16T23:00:00-03:00",
+      "values": {
+        "temperature": 19.9,
+        "humidity": 92.0,
+        "precipitationProbability": 10.0,
+        "windSpeed": 0.8795035176952137,
+        "weatherCode": 1
+      }
+    }
+  ]
+}
+
+--- request.get_weather_data ---
+nota: Consulta dados atuais (derivados do primeiro passo horário)
+{
+  "url": "https://api.open-meteo.com/v1/forecast",
+  "params": {
+    "latitude": -10.9145,
+    "longitude": -37.6639,
+    "hourly": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "precipitation_probability",
+      "wind_speed_10m",
+      "weather_code"
+    ],
+    "timezone": "America/Sao_Paulo",
+    "windspeed_unit": "ms",
+    "past_days": 0,
+    "forecast_days": 1
+  }
+}
+
+--- response.get_weather_data ---
+nota: Campos extraídos e origem dentro da resposta
+{
+  "timezone_offset_seconds": -10800,
+  "times_count": 24,
+  "index_usado": 11,
+  "fonte_dos_campos": {
+    "temperature": "Hourly.Variables(0)[idx]",
+    "humidity": "Hourly.Variables(1)[idx]",
+    "precipitationProbability": "Hourly.Variables(2)[idx]",
+    "windSpeed": "Hourly.Variables(3)[idx] -> ajustado 10m->2m",
+    "weatherCode": "Hourly.Variables(4)[idx]"
+  },
+  "valores_extraidos": {
+    "temperature": 27.6,
+    "humidity": 56.0,
+    "precipitationProbability": 0.0,
+    "windSpeed_2m_ms": 3.0689097495542725,
+    "weatherCode": 2
+  }
+}
+
+--- request.get_weather_history ---
+nota: Consulta histórico recente de ET0 diário e horário
+{
+  "url": "https://api.open-meteo.com/v1/forecast",
+  "params": {
+    "latitude": -10.9145,
+    "longitude": -37.6639,
+    "hourly": [
+      "et0_fao_evapotranspiration"
+    ],
+    "daily": [
+      "et0_fao_evapotranspiration"
+    ],
+    "timezone": "America/Sao_Paulo",
+    "past_days": 1,
+    "forecast_days": 1
+  }
+}
+
+--- response.get_weather_history ---
+nota: Resumo de daily/hourly e índice usado para o valor atual
+{
+  "timezone_offset_seconds": -10800,
+  "daily_count": 2,
+  "hourly_count": 48,
+  "index_atual": 35,
+  "fonte_dos_campos": {
+    "evapotranspirationSum": "Daily.Variables(0)[0]",
+    "evapotranspiration(hourly)": "Hourly.Variables(0)[i]"
+  },
+  "exemplos_hourly": [
+    {
+      "time": "2025-08-13T00:00:00-03:00",
+      "value": 0.0
+    },
+    {
+      "time": "2025-08-13T01:00:00-03:00",
+      "value": 0.0
+    },
+    {
+      "time": "2025-08-14T23:00:00-03:00",
+      "value": 0.0
+    }
+  ]
+}
+
+--- ui.mapping_realtime ---
+nota: Resumo de como os campos alimentam a UI principal
+{
+  "origem_dados": "get_weather_data -> data.values",
+  "mapeamento": {
+    "temperature(°C)": "values.temperature",
+    "humidity(%)": "values.humidity",
+    "precipitationProbability(%)": "values.precipitationProbability",
+    "windSpeed(km/h)": "values.windSpeed * 3.6",
+    "weatherCode": "values.weatherCode"
+  },
+  "valores_exibidos": {
+    "temperature": 27.6,
+    "humidity": 56.0,
+    "precipitationProbability": 0.0,
+    "windSpeed_kmh": 11.048075098395381,
+    "weatherCode": 2
+  }
+}
+
+--- ui.mapping_evapotranspiracao ---
+{
+  "origem_dados": "get_weather_history -> timelines",
+  "mapeamento": {
+    "evapotranspiracao_total_mm_dia": "timelines.daily[0].values.evapotranspirationSum",
+    "evapotranspiracao_atual_mm": "timelines.current.value (fallback: hourly[-1].values.evapotranspiration)",
+    "horario_atual": "timelines.current.time (ou hourly[-1].time)"
+  },
+  "valores_exibidos": {
+    "evap_total": 3.548628091812134,
+    "evap_atual": 0.4582945704460144,
+    "intervalo_horario": "11:00"
+  }
+}
