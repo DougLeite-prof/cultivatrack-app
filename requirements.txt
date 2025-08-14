@@ -1,0 +1,14 @@
+flask
+flask-cors
+opencv-python
+numpy
+pillow
+astral
+flet
+rembg
+ultralytics
+matplotlib
+requests
+requests-cache
+openmeteo-requests
+retry-requests
